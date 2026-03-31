@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAIPEM KGP — Test Package Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500;600&display=swap');
+  :root {
+    --bg:#0a0e17;--surface:#111827;--surface2:#1a2236;--border:#1e2d45;
+    --accent:#f59e0b;--accent2:#3b82f6;--green:#10b981;--red:#ef4444;
+    --text:#e2e8f0;--muted:#64748b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;font-size:13px;min-height:100vh;}
+
+.header{background:linear-gradient(135deg,#0d1420,#111827 60%,#0f1e35);border-bottom:2px solid var(–accent);padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.logo-box{background:var(–accent);color:#000;font-family:‘Barlow Condensed’,sans-serif;font-weight:900;font-size:20px;padding:6px 12px;letter-spacing:1px;flex-shrink:0;}
+.header-logos{display:flex;gap:8px;align-items:center;}
+.header-logos img{height:48px;width:auto;object-fit:contain;background:#fff;border-radius:3px;padding:3px;}
+.header-title{flex:1;}
+.header-title h1{font-family:‘Barlow Condensed’,sans-serif;font-weight:700;font-size:20px;letter-spacing:1px;color:#fff;line-height:1.1;}
+.header-title p{font-size:10px;color:var(–muted);margin-top:2px;letter-spacing:1.5px;text-transform:uppercase;}
+.header-date{text-align:right;font-family:‘Barlow Condensed’,sans-serif;}
+.header-date .date-val{font-size:20px;font-weight:700;color:var(–accent);}
+.header-date .date-label{font-size:10px;color:var(–muted);text-transform:uppercase;letter-spacing:1px;}
+
+.main-tabs{display:flex;background:var(–surface);border-bottom:1px solid var(–border);}
+.main-tab{padding:10px 20px;font-family:‘Barlow Condensed’,sans-serif;font-size:13px;font-weight:700;letter-spacing:1px;background:none;border:none;border-bottom:3px solid transparent;color:var(–muted);cursor:pointer;text-transform:uppercase;transition:all .15s;}
+.main-tab:hover{color:var(–text);}
+.main-tab.active{color:var(–accent);border-bottom-color:var(–accent);}
+
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(–border);border-bottom:1px solid var(–border);}
+.stat-card{background:var(–surface);padding:12px 16px;position:relative;overflow:hidden;}
+.stat-card::before{content:’’;position:absolute;top:0;left:0;right:0;height:3px;}
+.stat-card.amber::before{background:var(–accent);}
+.stat-card.blue::before{background:var(–accent2);}
+.stat-card.green::before{background:var(–green);}
+.stat-card.red::before{background:var(–red);}
+.stat-label{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(–muted);margin-bottom:4px;}
+.stat-val{font-family:‘Barlow Condensed’,sans-serif;font-weight:900;font-size:32px;line-height:1;color:#fff;}
+.stat-val.green{color:var(–green);}
+.stat-val.red{color:var(–red);}
+.stat-val.amber{color:var(–accent);}
+.stat-sub{font-size:11px;color:var(–muted);margin-top:3px;}
+.stat-bar{margin-top:8px;height:4px;background:var(–border);border-radius:2px;overflow:hidden;}
+.stat-bar-fill{height:100%;background:var(–green);border-radius:2px;}
+
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;background:var(–surface);border-bottom:1px solid var(–border);}
+.search-box{position:relative;flex:1;min-width:160px;max-width:280px;}
+.search-box input{width:100%;background:var(–surface2);border:1px solid var(–border);color:var(–text);padding:7px 10px 7px 30px;font-family:‘Barlow’,sans-serif;font-size:12px;outline:none;border-radius:3px;}
+.search-box input:focus{border-color:var(–accent2);}
+.search-box svg{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(–muted);}
+.filter-select{background:var(–surface2);border:1px solid var(–border);color:var(–text);padding:7px 8px;font-family:‘Barlow’,sans-serif;font-size:12px;outline:none;cursor:pointer;border-radius:3px;}
+.filter-select:focus{border-color:var(–accent2);}
+.filter-btn{padding:6px 12px;font-family:‘Barlow Condensed’,sans-serif;font-size:12px;font-weight:700;letter-spacing:.5px;border:1px solid var(–border);background:var(–surface2);color:var(–muted);cursor:pointer;border-radius:3px;transition:all .15s;}
+.filter-btn.active,.filter-btn:hover{background:var(–accent);border-color:var(–accent);color:#000;}
+.filter-btn.bal.active,.filter-btn.bal:hover{background:var(–red);border-color:var(–red);color:#fff;}
+.results-count{margin-left:auto;font-size:11px;color:var(–muted);white-space:nowrap;}
+
+.main-layout{display:flex;height:calc(100vh - 248px);overflow:hidden;}
+.table-panel{flex:1;overflow:auto;min-width:0;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+thead th{background:var(–surface2);padding:8px 10px;text-align:left;font-family:‘Barlow Condensed’,sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(–muted);border-bottom:1px solid var(–border);white-space:nowrap;cursor:pointer;user-select:none;position:sticky;top:0;z-index:10;}
+thead th:hover{color:var(–accent);}
+thead th.sorted{color:var(–accent);}
+tbody tr{border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer;transition:background .1s;}
+tbody tr:hover{background:rgba(59,130,246,.07);}
+tbody tr.selected{background:rgba(59,130,246,.14)!important;}
+tbody tr.balance-row{background:rgba(239,68,68,.05);}
+tbody td{padding:7px 10px;color:var(–text);white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis;}
+.badge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:10px;font-family:‘Barlow Condensed’,sans-serif;font-weight:700;letter-spacing:.5px;text-transform:uppercase;}
+.bd{background:rgba(16,185,129,.15);color:var(–green);border:1px solid rgba(16,185,129,.3);}
+.bb{background:rgba(239,68,68,.15);color:var(–red);border:1px solid rgba(239,68,68,.3);}
+.bh{background:rgba(59,130,246,.12);color:#60a5fa;border:1px solid rgba(59,130,246,.25);}
+.bv{background:rgba(168,85,247,.12);color:#c084fc;border:1px solid rgba(168,85,247,.25);}
+.bs{background:rgba(245,158,11,.12);color:var(–accent);border:1px solid rgba(245,158,11,.25);}
+.bc{background:rgba(16,185,129,.12);color:var(–green);}
+.bp{background:rgba(239,68,68,.12);color:var(–red);}
+
+.detail-panel{width:340px;flex-shrink:0;background:var(–surface);border-left:1px solid var(–border);overflow-y:auto;transition:width .2s;}
+.detail-panel.hidden{width:0;overflow:hidden;}
+.detail-header{background:var(–surface2);padding:12px 14px;border-bottom:1px solid var(–border);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5;}
+.detail-header h3{font-family:‘Barlow Condensed’,sans-serif;font-weight:700;font-size:13px;color:var(–accent);letter-spacing:.5px;}
+.close-btn{background:none;border:none;color:var(–muted);cursor:pointer;font-size:18px;line-height:1;padding:0 4px;}
+.close-btn:hover{color:var(–text);}
+.detail-body{padding:14px;}
+.detail-section{font-family:‘Barlow Condensed’,sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:2px;color:var(–muted);margin:14px 0 8px;padding-bottom:5px;border-bottom:1px solid var(–border);}
+.detail-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px;}
+.dk{font-size:11px;color:var(–muted);min-width:88px;flex-shrink:0;}
+.dv{font-size:12px;color:var(–text);text-align:right;word-break:break-word;font-weight:500;}
+.alert-box{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.3);border-radius:3px;padding:7px 10px;font-size:11px;color:#fca5a5;margin-top:4px;}
+
+.edit-field{width:100%;background:var(–surface);border:1px solid var(–accent2);color:var(–text);padding:6px 8px;font-family:‘Barlow’,sans-serif;font-size:12px;border-radius:3px;outline:none;resize:vertical;min-height:32px;}
+.edit-field:focus{border-color:var(–accent);}
+.save-btn{margin-top:6px;padding:5px 14px;background:var(–accent);border:none;color:#000;font-family:‘Barlow Condensed’,sans-serif;font-weight:700;font-size:12px;border-radius:3px;cursor:pointer;letter-spacing:.5px;}
+.save-btn:hover{background:#fbbf24;}
+.saved-tag{display:inline-block;background:rgba(16,185,129,.2);color:var(–green);font-size:10px;padding:2px 8px;border-radius:10px;margin-left:8px;font-family:‘Barlow Condensed’,sans-serif;font-weight:700;}
+
+.no-results{text-align:center;padding:60px 20px;color:var(–muted);}
+
+.summary-view{padding:18px 20px;overflow-y:auto;height:100%;}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.summary-card{background:var(–surface);border:1px solid var(–border);border-radius:4px;padding:14px;}
+.summary-card h4{font-family:‘Barlow Condensed’,sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(–muted);margin-bottom:10px;}
+.mini-bar-row{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.mbl{font-size:11px;color:var(–muted);min-width:110px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;}
+.mbt{flex:1;height:10px;background:var(–surface2);border-radius:2px;overflow:hidden;}
+.mbf{height:100%;background:var(–accent2);border-radius:2px;}
+.mbv{font-size:11px;color:var(–text);min-width:24px;text-align:right;}
+
+.manpower-view{padding:18px 20px;overflow-y:auto;height:100%;}
+.mp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+.mp-card{background:var(–surface);border:1px solid var(–border);border-radius:4px;padding:14px;}
+.mp-card h4{font-family:‘Barlow Condensed’,sans-serif;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(–accent);margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(–border);}
+.mp-table{width:100%;border-collapse:collapse;font-size:12px;}
+.mp-table th{background:var(–surface2);padding:7px 10px;text-align:left;font-family:‘Barlow Condensed’,sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(–muted);border-bottom:1px solid var(–border);}
+.mp-table td{padding:7px 10px;border-bottom:1px solid rgba(255,255,255,.04);}
+.mp-table tr:last-child td{border-bottom:none;}
+.mp-total{background:rgba(245,158,11,.08)!important;}
+.mp-total td{font-weight:700;color:var(–accent);}
+.qty-badge{display:inline-block;background:rgba(59,130,246,.15);color:#60a5fa;border:1px solid rgba(59,130,246,.3);border-radius:10px;padding:1px 8px;font-family:‘Barlow Condensed’,sans-serif;font-weight:700;font-size:12px;}
+.grand-total-card{background:linear-gradient(135deg,rgba(245,158,11,.1),rgba(245,158,11,.05));border:1px solid rgba(245,158,11,.3);border-radius:4px;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;}
+.grand-total-card .label{font-family:‘Barlow Condensed’,sans-serif;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(–accent);}
+.grand-total-card .val{font-family:‘Barlow Condensed’,sans-serif;font-size:40px;font-weight:900;color:#fff;}
+
+.overall-status{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:20px;font-family:‘Barlow Condensed’,sans-serif;font-size:11px;font-weight:700;letter-spacing:.5px;}
+.os-done{background:rgba(16,185,129,.15);color:var(–green);border:1px solid rgba(16,185,129,.3);}
+.os-balance{background:rgba(239,68,68,.15);color:var(–red);border:1px solid rgba(239,68,68,.3);}
+.os-dot{width:7px;height:7px;border-radius:50%;}
+.os-done .os-dot{background:var(–green);}
+.os-balance .os-dot{background:var(–red);}
+
+.shortno-search{display:flex;align-items:center;gap:6px;}
+.shortno-search input{background:var(–surface2);border:1px solid var(–border);color:var(–text);padding:6px 10px;font-family:‘Barlow Condensed’,sans-serif;font-size:13px;font-weight:700;outline:none;border-radius:3px;width:110px;letter-spacing:.5px;}
+.shortno-search input:focus{border-color:var(–accent);}
+.shortno-search button{padding:6px 12px;background:var(–accent);border:none;color:#000;font-family:‘Barlow Condensed’,sans-serif;font-weight:700;font-size:12px;border-radius:3px;cursor:pointer;}
+.shortno-search button:hover{background:#fbbf24;}
+
+@media(max-width:900px){
+.main-layout{height:auto;flex-direction:column;}
+.detail-panel{width:100%;border-left:none;border-top:1px solid var(–border);}
+.detail-panel.hidden{height:0;width:100%;}
+.summary-grid,.mp-grid{grid-template-columns:1fr;}
+}
+</style>
+
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-box">SAIPEM</div>
+  <div class="header-title">
+    <h1>KGP TEST PACKAGES — GF1 WBS-F0102A</h1>
+    <p>Attack Plan · Reinstatement · Hydrotest · AG Test Pack · PR-004 &amp; TEG-(U600/700)</p>
+  </div>
+  <div class="header-date">
+    <div class="date-val">30 MAR 2026</div>
+    <div class="date-label">Meeting Date</div>
+  </div>
+</div>
+
+<div class="main-tabs">
+  <button class="main-tab active" onclick="showTab('dashboard')">📊 Dashboard</button>
+  <button class="main-tab" onclick="showTab('table')">📋 Test Packages</button>
+  <button class="main-tab" onclick="showTab('manpower')">👷 Manpower</button>
+</div>
+
+<div class="stats-row" id="statsRow"></div>
+
+<div id="tab-dashboard" style="height:calc(100vh - 248px);overflow:auto;">
+  <div class="summary-view">
+    <div class="summary-grid">
+      <div class="summary-card">
+        <h4>Overall Status — Testing</h4>
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:14px;">
+          <div style="text-align:center">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:52px;font-weight:900;color:var(--green);line-height:1">195</div>
+            <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Done</div>
+          </div>
+          <div style="flex:1">
+            <div style="height:16px;background:var(--surface2);border-radius:8px;overflow:hidden;margin-bottom:6px">
+              <div style="width:97.99%;height:100%;background:linear-gradient(90deg,var(--green),#059669)"></div>
+            </div>
+            <div style="font-size:12px;color:var(--muted)">97.99% Complete</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:52px;font-weight:900;color:var(--red);line-height:1">4</div>
+            <div style="font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Balance</div>
+          </div>
+        </div>
+        <div style="background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.25);border-radius:3px;padding:8px 10px;font-size:11px;color:#fca5a5;">
+          ⚠ 4 Balance items: Equipment not yet arrived (Chromalox) — Supervisor: W/C NOT RECEIVED
+        </div>
+      </div>
+      <div class="summary-card">
+        <h4>Reinstatement Status</h4>
+        <div style="display:flex;gap:20px;justify-content:center;margin:10px 0">
+          <div style="text-align:center">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:48px;font-weight:900;color:var(--green)">195</div>
+            <div class="badge bc" style="font-size:10px">Completed</div>
+          </div>
+          <div style="text-align:center">
+            <div style="font-family:'Barlow Condensed',sans-serif;font-size:48px;font-weight:900;color:var(--red)">4</div>
+            <div class="badge bp" style="font-size:10px">To Be Released</div>
+          </div>
+        </div>
+      </div>
+      <div class="summary-card">
+        <h4>By Supervisor (Test Packs)</h4>
+        <div id="chartSupervisor"></div>
+      </div>
+      <div class="summary-card">
+        <h4>By Area Detail</h4>
+        <div id="chartArea"></div>
+      </div>
+      <div class="summary-card">
+        <h4>By Test Type</h4>
+        <div id="chartType"></div>
+      </div>
+      <div class="summary-card">
+        <h4>By Material</h4>
+        <div id="chartMaterial"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="tab-table" style="display:none">
+  <div class="controls">
+    <div class="search-box">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="text" id="searchInput" placeholder="Search test pack, area, material..." oninput="applyFilters()">
+    </div>
+    <div class="shortno-search">
+      <input type="text" id="shortNoInput" placeholder="Short No." title="Find by Short No">
+      <button onclick="findByShortNo()">Find</button>
+    </div>
+    <select class="filter-select" id="filterStatus" onchange="applyFilters()">
+      <option value="">All Status</option>
+      <option value="DONE">DONE</option>
+      <option value="BALANCE">BALANCE</option>
+    </select>
+    <select class="filter-select" id="filterType" onchange="applyFilters()">
+      <option value="">All Types</option>
+      <option value="HYDRO">HYDRO</option>
+      <option value="VISUAL">VISUAL</option>
+      <option value="SERVICE">SERVICE</option>
+    </select>
+    <select class="filter-select" id="filterSupervisor" onchange="applyFilters()">
+      <option value="">All Supervisors</option>
+    </select>
+    <select class="filter-select" id="filterArea" onchange="applyFilters()">
+      <option value="">All Areas</option>
+    </select>
+    <button class="filter-btn bal" id="balanceBtn" onclick="toggleBalance()">⚠ Balance Only</button>
+    <button class="filter-btn" onclick="clearFilters()">Clear</button>
+    <span class="results-count" id="resultsCount"></span>
+  </div>
+  <div class="main-layout" id="tableLayout">
+    <div class="table-panel">
+      <table id="mainTable">
+        <thead>
+          <tr>
+            <th onclick="sortBy('sn')">SN ↕</th>
+            <th onclick="sortBy('shortNo')" style="background:rgba(245,158,11,.08)">Short No ↕</th>
+            <th onclick="sortBy('areaDetail')">Area ↕</th>
+            <th onclick="sortBy('testPackNo')">Test Pack No ↕</th>
+            <th onclick="sortBy('testType')">Type ↕</th>
+            <th onclick="sortBy('material')">Material ↕</th>
+            <th onclick="sortBy('weight')">Wt(T) ↕</th>
+            <th onclick="sortBy('testingStatus')">Testing ↕</th>
+            <th onclick="sortBy('reinstatementStatus')">Reinstatement ↕</th>
+            <th onclick="sortBy('reinstatementDate')">Date ↕</th>
+            <th onclick="sortBy('supervisor')">Supervisor ↕</th>
+            <th>Overall</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+      <div class="no-results" id="noResults" style="display:none"><p style="color:var(--muted)">No records match.</p></div>
+    </div>
+    <div class="detail-panel hidden" id="detailPanel">
+      <div class="detail-header">
+        <h3 id="detailTitle">RECORD DETAIL</h3>
+        <button class="close-btn" onclick="closeDetail()">✕</button>
+      </div>
+      <div class="detail-body" id="detailBody">
+        <div style="text-align:center;padding:40px;color:var(--muted)"><p>Click a row to view details</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="tab-manpower" style="display:none">
+  <div class="manpower-view">
+    <div class="mp-grid">
+      <div class="mp-card">
+        <h4>🔧 Preservation Teams</h4>
+        <table class="mp-table">
+          <thead><tr><th>Activity</th><th>Supervisor</th><th>Qty</th></tr></thead>
+          <tbody>
+            <tr><td>Preservation Team-1</td><td>ALI HAIDER</td><td><span class="qty-badge">7</span></td></tr>
+            <tr><td>Preservation Team-2</td><td>Zeauddin</td><td><span class="qty-badge">7</span></td></tr>
+            <tr class="mp-total"><td colspan="2">TOTAL</td><td><span class="qty-badge" style="background:rgba(245,158,11,.2);color:var(--accent);border-color:rgba(245,158,11,.4)">14</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="mp-card">
+        <h4>🏗️ Reinstatement / HSE / Welding</h4>
+        <table class="mp-table">
+          <thead><tr><th>Activity</th><th>Supervisor</th><th>Qty</th></tr></thead>
+          <tbody>
+            <tr><td>Reinstatement/HSE</td><td>Arnold</td><td><span class="qty-badge">9</span></td></tr>
+            <tr><td>Reinstatement/Test Pack</td><td>Kodi</td><td><span class="qty-badge">7</span></td></tr>
+            <tr><td>Reinstatement/Welding</td><td>Indrajit/Behra</td><td><span class="qty-badge">18</span></td></tr>
+            <tr><td>Reinstatement/WPR</td><td>Dikshit</td><td><span class="qty-badge">18</span></td></tr>
+            <tr class="mp-total"><td colspan="2">SUB TOTAL</td><td><span class="qty-badge" style="background:rgba(245,158,11,.2);color:var(--accent);border-color:rgba(245,158,11,.4)">52</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="mp-card" style="margin-bottom:14px">
+      <h4>👷 Reinstatement Teams — 199 T/P M/P Allocated</h4>
+      <table class="mp-table">
+        <thead><tr><th>Activity</th><th>Supervisor</th><th>Qty</th></tr></thead>
+        <tbody>
+          <tr><td>Reinstatement</td><td>FARZIN</td><td><span class="qty-badge">10</span></td></tr>
+          <tr><td></td><td>Kumar/Ehsanul</td><td><span class="qty-badge">25</span></td></tr>
+          <tr><td></td><td>Meraj/Ghazanfar</td><td><span class="qty-badge">16</span></td></tr>
+          <tr><td></td><td>Meraj/Riyaz</td><td><span class="qty-badge">12</span></td></tr>
+          <tr><td></td><td>Munna/Abdul</td><td><span class="qty-badge">20</span></td></tr>
+          <tr><td></td><td>Munna/Gulam</td><td><span class="qty-badge">18</span></td></tr>
+          <tr><td></td><td>NAYAN</td><td><span class="qty-badge">6</span></td></tr>
+          <tr><td></td><td>Sandeep/Sonu</td><td><span class="qty-badge">25</span></td></tr>
+          <tr class="mp-total"><td colspan="2">REINSTATEMENT TOTAL</td><td><span class="qty-badge" style="background:rgba(245,158,11,.2);color:var(--accent);border-color:rgba(245,158,11,.4)">132</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grand-total-card">
+      <div>
+        <div class="label">Grand Total — Onboard at AAP KGP Team</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">Preservation (14) + Reinstatement (132) + HSE/Welding/TP/WPR (52)</div>
+      </div>
+      <div class="val">198</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA=[{"sn":"1","shortNo":3563,"areaDetail":"PR-004","testPackNo":"U70-UWS-UW-04-TP-002-037","testType":"HYDRO","material":"SDSS","pmccNo":"AAP-PMCC-012A","weight":0.0692,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-02","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-58252","qcRemark":"","status":""},{"sn":"2","shortNo":1706,"areaDetail":"PR-004","testPackNo":"A99-DDCE2-TEG-03-TP-001-001","testType":"VISUAL","material":"SS","pmccNo":"AAP-PMCC-033","weight":0.506,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-02","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-58251","qcRemark":"","status":""},{"sn":"3","shortNo":1982,"areaDetail":"STR-125","testPackNo":"A99-HCCDE-P-01-TP-017-001","testType":"HYDRO","material":"LTCS","pmccNo":"AAP-PMCC-034","weight":4.3183,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-02","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-58269","qcRemark":"","status":""},{"sn":"4","shortNo":2002,"areaDetail":"STR-125","testPackNo":"A99-HCCDE-P-01-TP-041-001","testType":"HYDRO","material":"LTCS","pmccNo":"AAP-PMCC-034","weight":4.3207,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-02","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-58045","qcRemark":"","status":""},{"sn":"5","shortNo":651,"areaDetail":"PR-004","testPackNo":"A98-PS-PSH-01-TP-005-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":3.0067,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-18","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60282","qcRemark":"BT REPORT,NDT REPORT,PMI REPOT","status":""},{"sn":"6","shortNo":3083,"areaDetail":"PR-004","testPackNo":"A98-PS-PSM-13D-TP-001-001","testType":"VISUAL","material":"SS","pmccNo":"AAP-PMCC-019","weight":2.8435,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-03","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59932","qcRemark":"BT REPORT","status":""},{"sn":"7","shortNo":2075,"areaDetail":"-","testPackNo":"A99-HCCDE-P-07-TP-005-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":0.1055,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-03","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59922","qcRemark":"PAUT/RT,SOFT SEATED,BT REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"8","shortNo":1353,"areaDetail":"STR-126","testPackNo":"A99-DDCE1-P-02-TP-012-003","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.1467,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-03","supervisor":"Munna/Gulam","qcInCharge":"Yousuf","qcRFI":"BDAA-SNP-PIP-58761","qcRemark":"BT REPORT","status":""},{"sn":"9","shortNo":683,"areaDetail":"STR-126","testPackNo":"A98-PS-PSH-01-TP-050-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.1569,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-09","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59308","qcRemark":"BT REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"10","shortNo":1695,"areaDetail":"STR-126","testPackNo":"A99-DDCE2-TEG-02-TP-007-001","testType":"VISUAL","material":"SS","pmccNo":"AAP-PMCC-033","weight":0.3923,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-04","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59005","qcRemark":"","status":""},{"sn":"11","shortNo":4194,"areaDetail":"PR-004C","testPackNo":"A99-DDCE2-TEG-01-TP-031-002","testType":"VISUAL","material":"SS","pmccNo":"AAP-PMCC-033","weight":0.694,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-04","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-52337","qcRemark":"","status":""},{"sn":"12","shortNo":2229,"areaDetail":"OUTSIDE PR","testPackNo":"A99-RL-RLC-03N-TP-129-001","testType":"HYDRO","material":"LTCS","pmccNo":"AAP-PMCC-016","weight":2.0402,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-04","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-58438","qcRemark":"","status":""},{"sn":"13","shortNo":2037,"areaDetail":"PR-004B","testPackNo":"A99-HCCDE-P-03-TP-009-001","testType":"VISUAL","material":"CS GALV","pmccNo":"AAP-PMCC-034","weight":2.585,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-04","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59831","qcRemark":"","status":""},{"sn":"14","shortNo":687,"areaDetail":"STR-224","testPackNo":"A98-PS-PSH-01D-TP-057-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.0785,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59572","qcRemark":"BT REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"15","shortNo":3497,"areaDetail":"STR-122","testPackNo":"U70-UWS-UW-04-TP-002-143","testType":"HYDRO","material":"SDSS","pmccNo":"AAP-PMCC-012A","weight":0.0887,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-04","supervisor":"Munna/Abdul","qcInCharge":"Yousuf","qcRFI":"BDAA-SNP-PIP-58811","qcRemark":"WATER EFFECTED","status":""},{"sn":"16","shortNo":4616,"areaDetail":"PR-004D","testPackNo":"A98-PS-PSM-13N-TP-034-001R","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.1129,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-04","supervisor":"Munna/Abdul","qcInCharge":"Yousuf","qcRFI":"BDAA-SNP-PIP-58813","qcRemark":"","status":""},{"sn":"17","shortNo":1321,"areaDetail":"PR-004","testPackNo":"A99-DDCE1-P-01-TP-018-001","testType":"VISUAL","material":"CS","pmccNo":"AAP-PMCC-033","weight":8.7474,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-04","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59117","qcRemark":"BT REPORT","status":""},{"sn":"18","shortNo":4104,"areaDetail":"PR-004","testPackNo":"A98-PS-PSH-01D-TP-039-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.0897,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-04","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60015","qcRemark":"","status":""},{"sn":"19","shortNo":674,"areaDetail":"STR-184","testPackNo":"A98-PS-PSH-01D-TP-034-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.0901,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-04","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59919","qcRemark":"","status":""},{"sn":"20","shortNo":658,"areaDetail":"PR-004C","testPackNo":"A98-PS-PSH-01-TP-014-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":2.0152,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-05","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59373","qcRemark":"BT REPORT","status":""},{"sn":"21","shortNo":2068,"areaDetail":"STR-125","testPackNo":"A99-HCCDE-P-05-TP-014-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":0.7536,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-05","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59371","qcRemark":"","status":""},{"sn":"22","shortNo":688,"areaDetail":"STR-125","testPackNo":"A98-PS-PSH-01D-TP-058-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.0774,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-14","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59728","qcRemark":"BT REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"23","shortNo":2869,"areaDetail":"STR-122","testPackNo":"A98-PS-PSM-13D-TP-031-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.0809,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-05","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60016","qcRemark":"BT REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"24","shortNo":2039,"areaDetail":"PR-004","testPackNo":"A99-HCCDE-P-03-TP-011-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":1.4157,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-05","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59559","qcRemark":"BT REPORT","status":""},{"sn":"25","shortNo":1713,"areaDetail":"STR-122","testPackNo":"A99-DDCE2-TEG-03-TP-013-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.1134,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-05","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-58569","qcRemark":"BT REPORT,PAUT REPORT,PMI REPORT","status":""},{"sn":"26","shortNo":1439,"areaDetail":"PR-004","testPackNo":"A99-DDCE1-TEG-01-TP-002-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":1.3243,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-05","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59843","qcRemark":"BT REPORT,PMI REPORT,PAUT REPORT,OID REPORT","status":""},{"sn":"27","shortNo":4606,"areaDetail":"PR-004","testPackNo":"A99-DDCE2-TEG-01-TP-0609V","testType":"HYDRO","material":"CS+FBE","pmccNo":"AAP-PMCC-033","weight":0,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-05","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59004","qcRemark":"BT REPORT,WATER EFFECTED","status":""},{"sn":"28","shortNo":1538,"areaDetail":"PR-004B","testPackNo":"A99-DDCE2-P-01-TP-008-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.0869,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-05","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59006","qcRemark":"BT REPORT","status":""},{"sn":"29","shortNo":668,"areaDetail":"PR-004D","testPackNo":"A98-PS-PSH-01-TP-023-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.1714,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-05","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59155","qcRemark":"BT REPORT,OID REPORT","status":""},{"sn":"30","shortNo":2787,"areaDetail":"PR-004","testPackNo":"U70-DWS-DW-03-TP-051-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-012A","weight":0.053,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-07","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59218","qcRemark":"BT REPORT,PMI REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"31","shortNo":1122,"areaDetail":"PR-004A","testPackNo":"A98-PS-PSM-13N-TP-004-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":1.1199,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-07","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59306","qcRemark":"BT REPORT,PMI REPORT","status":""},{"sn":"32","shortNo":1660,"areaDetail":"-","testPackNo":"A99-DDCE2-TEG-01-TP-005-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.7347,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-07","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59072","qcRemark":"","status":""},{"sn":"33","shortNo":1448,"areaDetail":"PR-004B","testPackNo":"A99-DDCE1-TEG-01-TP-010-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.4339,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-07","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59120","qcRemark":"BT REPORT","status":""},{"sn":"34","shortNo":1450,"areaDetail":"STR-226","testPackNo":"A99-DDCE1-TEG-01-TP-012-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.4364,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-07","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59121","qcRemark":"","status":""},{"sn":"35","shortNo":692,"areaDetail":"PR-004A","testPackNo":"A98-PS-PSH-01-TP-062-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.1778,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-11","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59487","qcRemark":"BT REPORT,OID REPORT,PMI REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"36","shortNo":2005,"areaDetail":"STR-224","testPackNo":"A99-HCCDE-P-01-TP-044-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":0.4871,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-07","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59214","qcRemark":"ALL OK PID SIGNED","status":""},{"sn":"37","shortNo":4648,"areaDetail":"OUTSIDE PR","testPackNo":"A98-PS-PSH-01D-TP-039-001R","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.0897,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-08","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59262","qcRemark":"BT REPORT,NDT REPORT","status":""},{"sn":"38","shortNo":1313,"areaDetail":"STR-224","testPackNo":"A99-DDCE1-P-01-TP-013-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.1683,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-08","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59782","qcRemark":"BT REPORT,PMI REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"39","shortNo":1562,"areaDetail":"PR-004","testPackNo":"A99-DDCE2-P-02-TP-004-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.102,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-08","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59219","qcRemark":"WATER EFFECTED","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"40","shortNo":3726,"areaDetail":"STR-121","testPackNo":"U70-C-MI-03N-TP-001-007","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-014A","weight":0.1064,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-08","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59217","qcRemark":"ALL ATTACHED PID SIGN BALANCE","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"41","shortNo":1136,"areaDetail":"STR-226","testPackNo":"A98-PS-PSM-13N-TP-041-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.017,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-08","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59216","qcRemark":"ALL OK PID SIGNED","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"42","shortNo":1661,"areaDetail":"OUTSIDE PR","testPackNo":"A99-DDCE2-TEG-01-TP-006-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":2.4464,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-08","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59464","qcRemark":"BT REPORT,PMI REPORT,OID REPORT","status":""},{"sn":"43","shortNo":2033,"areaDetail":"STR-126","testPackNo":"A99-HCCDE-P-03-TP-006-002","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":0.1811,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-08","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59213","qcRemark":"ALL OK PID SIGNED","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"44","shortNo":1305,"areaDetail":"STR-125","testPackNo":"A99-DDCE1-P-01-TP-009-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.1099,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-08","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59215","qcRemark":"","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"45","shortNo":702,"areaDetail":"STR-056","testPackNo":"A98-PS-PSH-01-TP-074-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.1423,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-03","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59830","qcRemark":"BT REPORT,PMI REPORT","status":""},{"sn":"46","shortNo":1121,"areaDetail":"PR-004","testPackNo":"A98-PS-PSM-13N-TP-001-001","testType":"VISUAL","material":"SS","pmccNo":"AAP-PMCC-019","weight":2.4,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-24","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60321","qcRemark":"BT REPORT","status":""},{"sn":"47","shortNo":1144,"areaDetail":"PR-004","testPackNo":"A98-PS-PSM-13N-TP-072-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.116,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-14","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59727","qcRemark":"BT REPORT,PMI REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"48","shortNo":1145,"areaDetail":"PR-004","testPackNo":"A98-PS-PSM-13-TP-002-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":2.1533,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-22","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60204","qcRemark":"BT REPORT,NDT REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"49","shortNo":1146,"areaDetail":"PR-004B/C","testPackNo":"A98-PS-PSM-13-TP-003-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":2.7033,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-18","supervisor":"Meraj/Riyaz","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60082","qcRemark":"BT REPORT,PT REPORT,PAUT REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"50","shortNo":1289,"areaDetail":"PR-004","testPackNo":"A99-DDCE1-P-01-TP-001-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":21.4575,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-23","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60320","qcRemark":"BT REPORT,NDT REPORT","status":""},{"sn":"51","shortNo":1937,"areaDetail":"STR-184","testPackNo":"A99-HCCDE-P-02-TP-009-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":3.2816,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-10","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59725","qcRemark":"BT REPORT","status":""},{"sn":"52","shortNo":2015,"areaDetail":"PR-004","testPackNo":"A99-HCCDE-P-02-TP-006-001","testType":"HYDRO","material":"LTCS","pmccNo":"AAP-PMCC-034","weight":3.7523,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-10","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59372","qcRemark":"BT REPORT","status":""},{"sn":"53","shortNo":1292,"areaDetail":"PR-004","testPackNo":"A99-DDCE1-P-01-TP-003-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":47.0171,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-19","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60078","qcRemark":"BT REPORT,OID REPORT,PMI REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"54","shortNo":1343,"areaDetail":"STR-121","testPackNo":"A99-DDCE1-TEG-01-TP-005-002","testType":"HYDRO","material":"CS","pmccNo":"AAP-PMCC-033","weight":0.1545,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59573","qcRemark":"BT REPORT","status":""},{"sn":"55","shortNo":2786,"areaDetail":"PR-004","testPackNo":"U70-DWS-DW-03-TP-049-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-012A","weight":0.0542,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-11","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-52570","qcRemark":"BT REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"56","shortNo":1509,"areaDetail":"PR-004","testPackNo":"A99-DDCE1-TEG-04-TP-003-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.4464,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-11","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59463","qcRemark":"BT REPORT,OID REPORT,PMI REPORT","status":""},{"sn":"57","shortNo":1351,"areaDetail":"STR-056","testPackNo":"A99-DDCE1-P-02-TP-011-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":1.0393,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59571","qcRemark":"BT REPORT,OID REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"58","shortNo":1316,"areaDetail":"PR-004","testPackNo":"A99-DDCE1-P-01-TP-016-005","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":5.512,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-11","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59461","qcRemark":"BT REPORT,OID REPORT,RT REPORT,PMI REPORT","status":""},{"sn":"59","shortNo":2057,"areaDetail":"PR-004","testPackNo":"A99-HCCDE-P-05-TP-001-001","testType":"VISUAL","material":"SS","pmccNo":"AAP-PMCC-034","weight":0.9853,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59076","qcRemark":"","status":""},{"sn":"60","shortNo":1440,"areaDetail":"PR-004C/D","testPackNo":"A99-DDCE1-TEG-01-TP-003-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.4148,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-13","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-53038","qcRemark":"BT REPORT,PMI REPORT,OID REPORT","status":""},{"sn":"61","shortNo":4241,"areaDetail":"STR-184","testPackNo":"A99-RL-HPF-01D-TP-002-005","testType":"HYDRO","material":"LTCS","pmccNo":"AAP-PMCC-016","weight":5.0428,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59150","qcRemark":"","status":""},{"sn":"62","shortNo":3015,"areaDetail":"PR-004","testPackNo":"A99-RL-HPF-01N-TP-002-015","testType":"HYDRO","material":"CS","pmccNo":"AAP-PMCC-016","weight":5.5306,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-58858","qcRemark":"","status":""},{"sn":"63","shortNo":3432,"areaDetail":"OUTSIDE PR","testPackNo":"U70-UWS-UW-04-TP-002-129","testType":"HYDRO","material":"SDSS","pmccNo":"AAP-PMCC-012A","weight":0.0871,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-58874","qcRemark":"","status":""},{"sn":"64","shortNo":1683,"areaDetail":"PR-004","testPackNo":"A99-DDCE2-TEG-01-TP-028-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.7744,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59574","qcRemark":"BT REPORT BALANCE,PMI REPORT","status":""},{"sn":"65","shortNo":2877,"areaDetail":"PR-004D","testPackNo":"A99-HCCDE-P-05-TP-012-002","testType":"HYDRO","material":"LTCS","pmccNo":"AAP-PMCC-034","weight":7.0511,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59069","qcRemark":"","status":""},{"sn":"66","shortNo":1458,"areaDetail":"-","testPackNo":"A99-DDCE1-TEG-01-TP-020-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.1417,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59023","qcRemark":"","status":""},{"sn":"67","shortNo":1345,"areaDetail":"STR-125","testPackNo":"A99-DDCE1-P-02-TP-007-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.1045,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-58727","qcRemark":"","status":""},{"sn":"68","shortNo":1502,"areaDetail":"OUTSIDE PR","testPackNo":"A99-DDCE1-TEG-03-TP-011-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.1175,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-58432","qcRemark":"","status":""},{"sn":"69","shortNo":2076,"areaDetail":"STR-125","testPackNo":"A99-RL-CBD-01N-TP-001-001","testType":"HYDRO","material":"LTCS","pmccNo":"AAP-PMCC-016","weight":4.1171,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-58455","qcRemark":"","status":""},{"sn":"70","shortNo":1444,"areaDetail":"PR-004B","testPackNo":"A99-DDCE1-TEG-01-TP-006-001","testType":"HYDRO","material":"6 MO","pmccNo":"AAP-PMCC-033","weight":0.045,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-05","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-58390","qcRemark":"BT REPORT,NDT REPORT","status":""},{"sn":"71","shortNo":2880,"areaDetail":"PR-004","testPackNo":"A99-RL-CBD-01D-TP-002-001","testType":"HYDRO","material":"LTCS","pmccNo":"AAP-PMCC-016","weight":12.6856,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59936","qcRemark":"","status":""},{"sn":"72","shortNo":1712,"areaDetail":"PR-004B","testPackNo":"A99-DDCE2-TEG-03-TP-012-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.1223,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-53467","qcRemark":"","status":""},{"sn":"73","shortNo":3847,"areaDetail":"PR-004","testPackNo":"A99-DDCE2-TEG-01-TP-0200-001","testType":"HYDRO","material":"6 MO","pmccNo":"AAP-PMCC-033","weight":0.3276,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-53228","qcRemark":"","status":""},{"sn":"74","shortNo":1463,"areaDetail":"PR-004A","testPackNo":"A99-DDCE1-TEG-01-TP-026-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.1914,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-14","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59724","qcRemark":"BT REPORT,PMI REPORT,PAUT REPORT","status":""},{"sn":"75","shortNo":1126,"areaDetail":"PR-004","testPackNo":"A98-PS-PSM-13N-TP-022-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.1114,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-52519","qcRemark":"","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"76","shortNo":3849,"areaDetail":"STR-125","testPackNo":"A99-DDCE1-P-03-TP-0300-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-025","weight":16.3325,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59147","qcRemark":"","status":""},{"sn":"77","shortNo":3132,"areaDetail":"STR-225","testPackNo":"U70-UWS-UW-04N-TP-002-027","testType":"HYDRO","material":"SDSS","pmccNo":"AAP-PMCC-012A","weight":0.0678,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59183","qcRemark":"","status":""},{"sn":"78","shortNo":2038,"areaDetail":"PR-004","testPackNo":"A99-HCCDE-P-03-TP-010-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":1.4181,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59226","qcRemark":"","status":""},{"sn":"79","shortNo":1586,"areaDetail":"PR-004B","testPackNo":"A99-DDCE2-P-02-TP-024-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":2.3118,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-58863","qcRemark":"","status":""},{"sn":"80","shortNo":4062,"areaDetail":"STR-184","testPackNo":"U70-N-N-04N-TP-0586V","testType":"SERVICE","material":"CS GALV","pmccNo":"AAP-PMCC-012A","weight":0,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59321","qcRemark":"","status":""},{"sn":"81","shortNo":3019,"areaDetail":"PR-004B","testPackNo":"A99-RL-HPF-01N-TP-002-021","testType":"HYDRO","material":"CS","pmccNo":"AAP-PMCC-016","weight":5.0044,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-58554","qcRemark":"","status":""},{"sn":"82","shortNo":4242,"areaDetail":"PR-004A","testPackNo":"A99-RL-HPF-01D-TP-002-003","testType":"HYDRO","material":"LTCS","pmccNo":"AAP-PMCC-016","weight":5.3081,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-54427","qcRemark":"","status":""},{"sn":"83","shortNo":1459,"areaDetail":"STR-184","testPackNo":"A99-DDCE1-TEG-01-TP-021-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.2721,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-58867","qcRemark":"","status":""},{"sn":"84","shortNo":1677,"areaDetail":"STR-224","testPackNo":"A99-DDCE2-TEG-01-TP-022-002","testType":"HYDRO","material":"6 MO","pmccNo":"AAP-PMCC-033","weight":0.0367,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-58703","qcRemark":"","status":""},{"sn":"85","shortNo":2813,"areaDetail":"PR-004","testPackNo":"A99-RL-RLC-01D-TP-001-003","testType":"HYDRO","material":"LTCS","pmccNo":"AAP-PMCC-016","weight":2.0927,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-58402","qcRemark":"","status":""},{"sn":"86","shortNo":1500,"areaDetail":"-","testPackNo":"A99-DDCE1-TEG-03-TP-009-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.0921,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-58699","qcRemark":"","status":""},{"sn":"87","shortNo":4240,"areaDetail":"STR-232","testPackNo":"A99-RL-HPF-01D-TP-002-002","testType":"HYDRO","material":"LTCS","pmccNo":"AAP-PMCC-016","weight":1.1906,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-58407","qcRemark":"","status":""},{"sn":"88","shortNo":1137,"areaDetail":"STR-224","testPackNo":"A98-PS-PSM-13N-TP-048-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.11,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59326","qcRemark":"","status":""},{"sn":"89","shortNo":1479,"areaDetail":"PR-004","testPackNo":"A99-DDCE1-TEG-02-TP-009-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.7072,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-09","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59309","qcRemark":"BT REPORT","status":""},{"sn":"90","shortNo":1917,"areaDetail":"STR-226","testPackNo":"A99-HCCDE-P-02-TP-005-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":2.8968,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59570","qcRemark":"BT REPORT,PMI REPORT,PT REPORT","status":""},{"sn":"91","shortNo":1510,"areaDetail":"PR-004","testPackNo":"A99-DDCE1-TEG-04-TP-004-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":2.1843,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-09","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59307","qcRemark":"BT REPORT","status":""},{"sn":"92","shortNo":1694,"areaDetail":"STR-232","testPackNo":"A99-DDCE2-TEG-02-TP-005-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":2.0705,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-13","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59641","qcRemark":"","status":""},{"sn":"93","shortNo":1537,"areaDetail":"PR-004","testPackNo":"A99-DDCE2-P-01-TP-007-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":2.4684,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-14","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59730","qcRemark":"BT REPORT,SLOPE SURVEY REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"94","shortNo":1556,"areaDetail":"PR-004A","testPackNo":"A99-DDCE2-P-01-TP-024-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.2526,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-10","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59336","qcRemark":"BT REPORT","status":""},{"sn":"95","shortNo":1460,"areaDetail":"PR-004A","testPackNo":"A99-DDCE1-TEG-01-TP-022-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.3717,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-14","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59726","qcRemark":"BT REPORT,RT ASSESSMENT,PMI REPORT","status":""},{"sn":"96","shortNo":2035,"areaDetail":"STR-125","testPackNo":"A99-HCCDE-P-03-TP-007-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":0.1601,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-14","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-52473","qcRemark":"BT REPORT,RT REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"97","shortNo":1575,"areaDetail":"PR-004","testPackNo":"A99-DDCE2-P-02-TP-015-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.1013,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-22","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60554","qcRemark":"BT REPORT,NDT REPORT","status":""},{"sn":"98","shortNo":2034,"areaDetail":"PR-004","testPackNo":"A99-HCCDE-P-03-TP-006-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":0.1811,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-14","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59729","qcRemark":"BT REPORT BALANCE,PMI REPORT,OID REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"99","shortNo":1687,"areaDetail":"-","testPackNo":"A99-DDCE2-TEG-01-TP-032-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.568,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-04","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-56282","qcRemark":"BT REPORT,NDT REPORT","status":""},{"sn":"100","shortNo":1699,"areaDetail":"-","testPackNo":"A99-DDCE2-TEG-02-TP-010-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.3993,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-26","supervisor":"Kshitij/Sonu","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60528","qcRemark":"BT REPORT,NDT REPORT","status":""},{"sn":"101","shortNo":1918,"areaDetail":"PR-004","testPackNo":"A99-HCCDE-P-02-TP-007-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":0.8315,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59486","qcRemark":"BT REPORT,OID REPORT,PMI REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"102","shortNo":1159,"areaDetail":"PR-004A","testPackNo":"A98-PS-PSM-13-TP-051-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.0526,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-15","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59781","qcRemark":"BT REPORT,PMI REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"103","shortNo":1671,"areaDetail":"STR-122","testPackNo":"A99-DDCE2-TEG-01-TP-016-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.4443,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-15","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59799","qcRemark":"BT REPORT","status":""},{"sn":"104","shortNo":1995,"areaDetail":"PR-004A","testPackNo":"A99-HCCDE-P-01-TP-031-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":0.5995,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-16","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59841","qcRemark":"BT REPORT,OID REPORT,PMI REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"105","shortNo":4137,"areaDetail":"PR-004","testPackNo":"A98-PS-PSL-01N-TP-0614V","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-15","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59783","qcRemark":"BT REPORT,OID REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"106","shortNo":1452,"areaDetail":"PR-004","testPackNo":"A99-DDCE1-TEG-01-TP-014-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.5464,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-15","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59779","qcRemark":"BT REPORT BALANCE,PMI REPORT","status":""},{"sn":"107","shortNo":1456,"areaDetail":"STR-121","testPackNo":"A99-DDCE1-TEG-01-TP-018-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.5629,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-15","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59778","qcRemark":"BT REPORT,PMI REPORT","status":""},{"sn":"108","shortNo":1673,"areaDetail":"PR-004","testPackNo":"A99-DDCE2-TEG-01-TP-018-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":1.3167,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-15","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59780","qcRemark":"PMI REPORT,RT REPORT","status":""},{"sn":"109","shortNo":1543,"areaDetail":"PR-004B","testPackNo":"A99-DDCE2-P-01-TP-012-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":1.6331,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-15","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59784","qcRemark":"BT REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"110","shortNo":1987,"areaDetail":"STR-124","testPackNo":"A99-HCCDE-P-01-TP-023-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":0.5676,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-15","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-58551","qcRemark":"BT REPORT,NDT REPORT","status":""},{"sn":"111","shortNo":1572,"areaDetail":"-","testPackNo":"A99-DDCE2-P-02-TP-012-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":1.5766,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-16","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59842","qcRemark":"","status":""},{"sn":"112","shortNo":1709,"areaDetail":"PR-004A","testPackNo":"A99-DDCE2-TEG-03-TP-006-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":1.1458,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-16","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59854","qcRemark":"BT REPORT,PMI REPORT,SLOPE SURVEY REPORT","status":""},{"sn":"113","shortNo":2024,"areaDetail":"PR-004B","testPackNo":"A99-HCCDE-P-02-TP-017-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":0.191,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-16","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59938","qcRemark":"BT REPORT,OID REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"114","shortNo":2026,"areaDetail":"PR-004B","testPackNo":"A99-HCCDE-P-02-TP-020-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":0.1534,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-13","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59640","qcRemark":"BT REPORT,OID REPORT,PMI REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"115","shortNo":2073,"areaDetail":"PR-004B","testPackNo":"A99-HCCDE-P-05-TP-019-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":0.0418,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-15","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59800","qcRemark":"BT REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"116","shortNo":1443,"areaDetail":"STR-124","testPackNo":"A99-DDCE1-TEG-01-TP-005-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.6919,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-16","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59935","qcRemark":"BT REPORT,OID REPORT,PMI REPORT","status":""},{"sn":"117","shortNo":1491,"areaDetail":"STR-224","testPackNo":"A99-DDCE1-TEG-03-TP-001-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":2.7968,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-16","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59844","qcRemark":"BT REPORT,PMI REPORT,OID REPORT","status":""},{"sn":"118","shortNo":4244,"areaDetail":"PR-004","testPackNo":"A99-HCCDE-P-02-TP-012-001","testType":"HYDRO","material":"LTCS","pmccNo":"AAP-PMCC-034","weight":1.5608,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-16","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59838","qcRemark":"BT REPORT,PMI REPORT,OID REPORT,PT REPORT","status":""},{"sn":"119","shortNo":2866,"areaDetail":"STR-224","testPackNo":"A98-PS-PSM-13D-TP-021-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.1114,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-09","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59305","qcRemark":"BT REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"120","shortNo":1504,"areaDetail":"PR-004B","testPackNo":"A99-DDCE1-TEG-03-TP-013-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":1.391,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-17","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59929","qcRemark":"BT REPORT BALANCE,PMI REPORT","status":""},{"sn":"121","shortNo":2008,"areaDetail":"PR-004B","testPackNo":"A99-HCCDE-P-01-TP-048-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":1.3053,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-17","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59933","qcRemark":"BT REPORT BALANCE,PMI REPORT,PAUT REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"122","shortNo":2000,"areaDetail":"OUTSIDE PR","testPackNo":"A99-HCCDE-P-01-TP-037-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":0.2106,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-17","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59937","qcRemark":"BT REPORT BALANCE,PMI REPORT,OID REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"123","shortNo":1992,"areaDetail":"STR-121","testPackNo":"A99-HCCDE-P-01-TP-028-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":0.8542,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-17","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59930","qcRemark":"BT REPORT BALANCE,PMI REPORT,OID REPORT","status":""},{"sn":"124","shortNo":1555,"areaDetail":"PR-004","testPackNo":"A99-DDCE2-P-01-TP-023-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":1.3051,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-17","supervisor":"Meraj/Riyaz","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59928","qcRemark":"BT REPORT,NDT REPORT","status":""},{"sn":"125","shortNo":1349,"areaDetail":"PR-004A","testPackNo":"A99-DDCE1-P-02-TP-009-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.7911,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-17","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59934","qcRemark":"BT REPORT,PMI REPORT,OID REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"126","shortNo":1980,"areaDetail":"STR-232","testPackNo":"A99-HCCDE-P-01-TP-014-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":6.6546,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-17","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60043","qcRemark":"BT REPORT,NDT REPORT","status":""},{"sn":"127","shortNo":2054,"areaDetail":"PR-004B","testPackNo":"A99-HCCDE-P-04-TP-011-001","testType":"HYDRO","material":"LTCS","pmccNo":"AAP-PMCC-034","weight":4.3898,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-17","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59931","qcRemark":"BT REPORT,OID REPORT","status":""},{"sn":"128","shortNo":2065,"areaDetail":"STR-184","testPackNo":"A99-HCCDE-P-05-TP-010-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":0.1177,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-17","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59451","qcRemark":"","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"129","shortNo":4204,"areaDetail":"PR-004","testPackNo":"A99-HCCDE-P-03-TP-003-006","testType":"HYDRO","material":"LTCS","pmccNo":"AAP-PMCC-034","weight":3.4362,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-17","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59404","qcRemark":"","status":""},{"sn":"130","shortNo":4649,"areaDetail":"STR-184","testPackNo":"A98-PS-PSH-01D-TP-034-001R","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.0901,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-18","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59999","qcRemark":"BT REPORT,NDT REPORT","status":""},{"sn":"131","shortNo":2977,"areaDetail":"PR-004C","testPackNo":"A98-PS-PSH-01D-TP-027-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.0868,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-18","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-51834","qcRemark":"BT REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"132","shortNo":2855,"areaDetail":"PR-004D","testPackNo":"A98-PS-PSH-01D-TP-031-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.0966,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-18","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60042","qcRemark":"BT REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"133","shortNo":2011,"areaDetail":"PR-004","testPackNo":"A99-HCCDE-P-01-TP-054-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":0.5559,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-18","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59998","qcRemark":"PT,PMI,RT REPORT,BT REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"134","shortNo":1473,"areaDetail":"PR-004A","testPackNo":"A99-DDCE1-TEG-02-TP-004-001","testType":"HYDRO","material":"CS","pmccNo":"AAP-PMCC-033","weight":0.2364,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-18","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59997","qcRemark":"BT REPORT,NDT REPORT","status":""},{"sn":"135","shortNo":2873,"areaDetail":"STR-125","testPackNo":"A98-PS-PSM-13D-TP-047-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.0341,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-09","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59311","qcRemark":"BT REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"136","shortNo":2051,"areaDetail":"STR-122","testPackNo":"A99-HCCDE-P-04-TP-007-001","testType":"HYDRO","material":"CS","pmccNo":"AAP-PMCC-034","weight":4.6323,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-18","supervisor":"Meraj/Riyaz","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60079","qcRemark":"BT REPORT,OID REPORT","status":""},{"sn":"137","shortNo":1150,"areaDetail":"STR-124","testPackNo":"A98-PS-PSM-13D-TP-005-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":1.1391,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-18","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60044","qcRemark":"BT REPORT,NDT REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"138","shortNo":1281,"areaDetail":"STR-226","testPackNo":"A99-DDCE1-P-01N-TP-001-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.4665,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-18","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60040","qcRemark":"ENG PUNCH,BT REPORT,NDT REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"139","shortNo":2895,"areaDetail":"PR-004D","testPackNo":"U70-C-MI-04D-TP-004-003","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-014A","weight":0.3556,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-16","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59839","qcRemark":"BT REPORT,OID REPORT,PMI REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"140","shortNo":3014,"areaDetail":"STR-124","testPackNo":"A99-RL-HPF-01N-TP-002-020","testType":"HYDRO","material":"LTCS","pmccNo":"AAP-PMCC-016","weight":10.8841,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-18","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59832","qcRemark":"","status":""},{"sn":"141","shortNo":1451,"areaDetail":"STR-124","testPackNo":"A99-DDCE1-TEG-01-TP-013-001","testType":"HYDRO","material":"CS+FBE","pmccNo":"AAP-PMCC-033","weight":4.1322,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-19","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60084","qcRemark":"BT REPORT,OID REPORT,PMI REPORT,RT ASSESSMENT","status":""},{"sn":"142","shortNo":3084,"areaDetail":"PR-004C","testPackNo":"A98-PS-PSM-13-TP-001-001","testType":"VISUAL","material":"SS","pmccNo":"AAP-PMCC-019","weight":2.5276,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-19","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60077","qcRemark":"","status":""},{"sn":"143","shortNo":1358,"areaDetail":"PR-004","testPackNo":"A99-DDCE1-P-02-TP-018-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":1.6011,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-19","supervisor":"Kshitij/Sonu","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60085","qcRemark":"BT REPORT,PMI REPORT,PT REPORT,RT ASSESSMENT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"144","shortNo":2036,"areaDetail":"PR-004C","testPackNo":"A99-HCCDE-P-03-TP-008-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":3.5,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-19","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60080","qcRemark":"BT REPORT,PAUT REPORT,PMI REPORT","status":""},{"sn":"145","shortNo":2973,"areaDetail":"PR-004D","testPackNo":"A98-PS-PSM-13D-TP-002-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":1.0473,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-16","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59840","qcRemark":"BT REPORT","status":""},{"sn":"146","shortNo":1967,"areaDetail":"OUTSIDE PR","testPackNo":"A99-HCCDE-P-01-TP-002-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":1.3859,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-19","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60081","qcRemark":"BT REPORT,RT REPORT,PT REPORT,PMI REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"147","shortNo":1468,"areaDetail":"TBD","testPackNo":"A99-DDCE1-TEG-01-TP-031-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.5044,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-19","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60086","qcRemark":"BT REPORT,RT ASSESSMENT,PMI REPORT","status":""},{"sn":"148","shortNo":1123,"areaDetail":"PR-004C","testPackNo":"A98-PS-PSM-13N-TP-007-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":1.2346,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-19","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60087","qcRemark":"BT REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"149","shortNo":2030,"areaDetail":"STR-122","testPackNo":"A99-HCCDE-P-03-TP-003-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":14.1666,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-19","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60250","qcRemark":"","status":""},{"sn":"150","shortNo":3859,"areaDetail":"STR-232","testPackNo":"A99-DDCE1-TEG-01-TP-0200-001","testType":"HYDRO","material":"6 MO","pmccNo":"AAP-PMCC-033","weight":4.1322,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-19","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60166","qcRemark":"","status":""},{"sn":"151","shortNo":4243,"areaDetail":"PR-004C","testPackNo":"A99-RL-HPF-01D-TP-002-004","testType":"HYDRO","material":"CS","pmccNo":"AAP-PMCC-016","weight":10.8582,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-19","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60076","qcRemark":"","status":""},{"sn":"152","shortNo":1666,"areaDetail":"PR-004A","testPackNo":"A99-DDCE2-TEG-01-TP-010-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.4253,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-21","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60125","qcRemark":"BT REPORT,PMI REPORT","status":""},{"sn":"153","shortNo":2069,"areaDetail":"STR-121","testPackNo":"A99-HCCDE-P-05-TP-015-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":0.9714,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-21","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59568","qcRemark":"","status":""},{"sn":"154","shortNo":3784,"areaDetail":"PR-004B","testPackNo":"A99-HCCDE-P-01-TP-0300-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":4.5067,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-21","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60178","qcRemark":"BT REPORT,PMI REPORT,RT ASSESSMENT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"155","shortNo":4370,"areaDetail":"-","testPackNo":"U70-A-IA-03-TP-003-001D","testType":"SERVICE","material":"CS GALV","pmccNo":"AAP-PMCC-012A","weight":16.8492,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-21","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59952","qcRemark":"","status":""},{"sn":"156","shortNo":1659,"areaDetail":"STR-122","testPackNo":"A99-DDCE2-TEG-01-TP-003-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.189,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-21","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59651","qcRemark":"","status":""},{"sn":"157","shortNo":3003,"areaDetail":"STR-125","testPackNo":"A99-HCCDE-P-01-TP-066-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":0.0439,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-09","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59310","qcRemark":"BT REPORT,PMI REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"158","shortNo":1531,"areaDetail":"STR-184","testPackNo":"A99-DDCE2-P-01-TP-004-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":1.4835,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-22","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60176","qcRemark":"BT REPORT,PMI REPORT,RT ASSESSMENT","status":""},{"sn":"159","shortNo":1438,"areaDetail":"STR-184","testPackNo":"A99-DDCE1-TEG-01-TP-001-001","testType":"VISUAL","material":"SS","pmccNo":"AAP-PMCC-033","weight":0.6198,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-22","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60177","qcRemark":"","status":""},{"sn":"160","shortNo":3969,"areaDetail":"PR-004","testPackNo":"A99-DDCE1-TEG-01-TP-0587V","testType":"SERVICE","material":"CS GALV","pmccNo":"AAP-PMCC-033","weight":0,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-22","supervisor":"Meraj/Riyaz","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60203","qcRemark":"BT REPORT,NDT REPORT","status":""},{"sn":"161","shortNo":1549,"areaDetail":"PR-004","testPackNo":"A99-DDCE2-P-01-TP-018-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.1088,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-22","supervisor":"Meraj/Riyaz","qcInCharge":"shaboor","qcRFI":"RFI TO BE ISSUE","qcRemark":"RETEST BALANCE","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"162","shortNo":3077,"areaDetail":"PR-004C","testPackNo":"A99-RL-LPF-01N-TP-004-001","testType":"HYDRO","material":"CS","pmccNo":"AAP-PMCC-016","weight":1.5225,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-02","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-53071","qcRemark":"BT REPORT","status":""},{"sn":"163","shortNo":1462,"areaDetail":"PR-004","testPackNo":"A99-DDCE1-TEG-01-TP-025-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.5836,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-22","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"RFI TO BE ISSUE","qcRemark":"RETEST BALANCE","status":""},{"sn":"164","shortNo":3049,"areaDetail":"STR-056","testPackNo":"A98-PS-PSH-01D-TP-004-001","testType":"VISUAL","material":"SS","pmccNo":"AAP-PMCC-019","weight":1.8834,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-22","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60281","qcRemark":"","status":""},{"sn":"165","shortNo":1344,"areaDetail":"PR-004A","testPackNo":"A99-DDCE1-P-02-TP-006-001","testType":"HYDRO","material":"LTCS","pmccNo":"AAP-PMCC-033","weight":4.0765,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-23","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60249","qcRemark":"BT REPORT,OID SIGNED","status":""},{"sn":"166","shortNo":2052,"areaDetail":"STR-224","testPackNo":"A99-HCCDE-P-04-TP-009-001","testType":"HYDRO","material":"CS","pmccNo":"AAP-PMCC-034","weight":3.2832,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-23","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60278","qcRemark":"BT REPORT","status":""},{"sn":"167","shortNo":1581,"areaDetail":"-","testPackNo":"A99-DDCE2-P-02-TP-019-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.075,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-23","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60280","qcRemark":"","status":""},{"sn":"168","shortNo":1470,"areaDetail":"PR-004","testPackNo":"A99-DDCE1-TEG-02-TP-001-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.3993,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-23","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60279","qcRemark":"BT REPORT,NDT REPORT","status":""},{"sn":"169","shortNo":4059,"areaDetail":"PR-004","testPackNo":"A99-DDCE2-TEG-03-TP-0575V","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-12","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-50921","qcRemark":"BT REPORT,RT ASSESSMENT","status":""},{"sn":"170","shortNo":2878,"areaDetail":"PR-004A","testPackNo":"A99-HCCDE-P-05-TP-012-003","testType":"HYDRO","material":"LTCS","pmccNo":"AAP-PMCC-034","weight":5.1353,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-24","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"RFI TO BE ISSUE","qcRemark":"NOT YET CHECK","status":""},{"sn":"171","shortNo":1689,"areaDetail":"PR-004","testPackNo":"A99-DDCE2-TEG-02-TP-001-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":4.3165,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-24","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60457","qcRemark":"","status":""},{"sn":"172","shortNo":1478,"areaDetail":"PR-004","testPackNo":"A99-DDCE1-TEG-02-TP-008-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":4.3811,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-24","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60456","qcRemark":"","status":""},{"sn":"173","shortNo":1441,"areaDetail":"PR-004","testPackNo":"A99-DDCE1-TEG-01-TP-004-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":2.437,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-24","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60527","qcRemark":"","status":""},{"sn":"174","shortNo":4660,"areaDetail":"PR-004A/B","testPackNo":"A98-PS-PSH-01-TP-074-001R","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.1423,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-07","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59122","qcRemark":"BT REPORT,PMI REPORT,PT REPORT","status":""},{"sn":"175","shortNo":4066,"areaDetail":"PR-004","testPackNo":"A99-DDCE2-TEG-01-TP-0587V","testType":"SERVICE","material":"CS GALV","pmccNo":"AAP-PMCC-033","weight":0,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-25","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60405","qcRemark":"BT REPORT,NDT","status":""},{"sn":"176","shortNo":2012,"areaDetail":"STR-125","testPackNo":"A99-HCCDE-P-02-TP-001-001","testType":"VISUAL","material":"CS","pmccNo":"AAP-PMCC-034","weight":1.9496,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-25","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"RFI TO BE ISSUE","qcRemark":"TOMORROW RFI TO BE RISE","status":""},{"sn":"177","shortNo":1970,"areaDetail":"PR-004C","testPackNo":"A99-HCCDE-P-01-TP-005-001","testType":"VISUAL","material":"CS+FBE","pmccNo":"AAP-PMCC-034","weight":3.596,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-25","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60453","qcRemark":"","status":""},{"sn":"178","shortNo":1129,"areaDetail":"STR-121","testPackNo":"A98-PS-PSM-13N-TP-025-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-019","weight":0.0249,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-10","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-59335","qcRemark":"BT REPORT","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"179","shortNo":1816,"areaDetail":"STR-125","testPackNo":"A99-GC1-P-02-TP-036-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-025","weight":0.9502,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-26","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"RFI TO BE ISSUE","qcRemark":"NOT YET CHECK","status":""},{"sn":"180","shortNo":1541,"areaDetail":"STR-184","testPackNo":"A99-DDCE2-P-01-TP-010-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":14.1467,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-28","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"RFI TO BE ISSUE","qcRemark":"NOT YET CHECK","status":""},{"sn":"181","shortNo":1547,"areaDetail":"PR-004","testPackNo":"A99-DDCE2-P-01-TP-016-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":7.4121,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-28","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60455","qcRemark":"","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"182","shortNo":2058,"areaDetail":"STR-125","testPackNo":"A99-HCCDE-P-05-TP-002-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":2.0924,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-28","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"RFI TO BE ISSUE","qcRemark":"NOT YET CHECK","status":""},{"sn":"183","shortNo":2067,"areaDetail":"STR-224","testPackNo":"A99-HCCDE-P-05-TP-013-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":5.1534,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-29","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60587","qcRemark":"","status":""},{"sn":"184","shortNo":1997,"areaDetail":"PR-004C","testPackNo":"A99-HCCDE-P-01-TP-033-001","testType":"HYDRO","material":"LTCS","pmccNo":"AAP-PMCC-034","weight":4.3186,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-29","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"RFI TO BE ISSUE","qcRemark":"VALVE: VSCF6-1PC","status":""},{"sn":"185","shortNo":650,"areaDetail":"PR-004B","testPackNo":"A98-PS-PSH-01-TP-004-001","testType":"VISUAL","material":"CS GALV","pmccNo":"AAP-PMCC-019","weight":6.3007,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-29","supervisor":"Kshitij/Ziyauddin","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60588","qcRemark":"","status":""},{"sn":"186","shortNo":2047,"areaDetail":"PR-004","testPackNo":"A99-HCCDE-P-04-TP-004-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":7.1241,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-29","supervisor":"Meraj/Riyaz","qcInCharge":"shaboor","qcRFI":"RFI TO BE ISSUE","qcRemark":"NOT YET CHECK","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"187","shortNo":1455,"areaDetail":"PR-004","testPackNo":"A99-DDCE1-TEG-01-TP-017-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":1.6622,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-29","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"RFI TO BE ISSUE","qcRemark":"RETEST BALANCE","status":""},{"sn":"188","shortNo":2876,"areaDetail":"PR-004A","testPackNo":"A99-HCCDE-P-05-TP-005-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":33.3211,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-29","supervisor":"Munna/Abdul","qcInCharge":"shaboor","qcRFI":"RFI TO BE ISSUE","qcRemark":"NOT YET CHECK","status":"2. AFFECTED BY WATER - SS316L"},{"sn":"189","shortNo":2023,"areaDetail":"PR-004","testPackNo":"A99-HCCDE-P-02-TP-016-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":0.4134,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-29","supervisor":"Meraj/Riyaz","qcInCharge":"shaboor","qcRFI":"BDAA-SNP-PIP-60640","qcRemark":"","status":""},{"sn":"190","shortNo":1516,"areaDetail":"PR-004A","testPackNo":"A99-DDCE1-TEG-04-TP-009-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-033","weight":0.6332,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-29","supervisor":"sinopec","qcInCharge":"shaboor","qcRFI":"RFI TO BE ISSUE","qcRemark":"NOT YET CHECK","status":""},{"sn":"191","shortNo":1472,"areaDetail":"-","testPackNo":"A99-DDCE1-TEG-02-TP-003-001","testType":"VISUAL","material":"CS+FBE","pmccNo":"AAP-PMCC-033","weight":0.3018,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-29","supervisor":"sinopec","qcInCharge":"shaboor","qcRFI":"RFI TO BE ISSUE","qcRemark":"NOT YET CHECK","status":""},{"sn":"192","shortNo":1986,"areaDetail":"PR-004","testPackNo":"A99-HCCDE-P-01-TP-021-001","testType":"HYDRO","material":"CS+FBE","pmccNo":"AAP-PMCC-034","weight":4.5067,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-30","supervisor":"Kshitij/Ehsan","qcInCharge":"shaboor","qcRFI":"RFI TO BE ISSUE","qcRemark":"NOT YET CHECK","status":""},{"sn":"193","shortNo":2025,"areaDetail":"PR-004B","testPackNo":"A99-HCCDE-P-02-TP-018-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":1.9338,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-30","supervisor":"Meraj/Gajnafar","qcInCharge":"shaboor","qcRFI":"RFI TO BE ISSUE","qcRemark":"NOT YET CHECK","status":""},{"sn":"194","shortNo":2066,"areaDetail":"PR-004","testPackNo":"A99-HCCDE-P-05-TP-011-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":2.0933,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-30","supervisor":"Munna/Gulam","qcInCharge":"shaboor","qcRFI":"RFI TO BE ISSUE","qcRemark":"NOT YET CHECK","status":""},{"sn":"195","shortNo":1971,"areaDetail":"-","testPackNo":"A99-HCCDE-P-01-TP-006-001","testType":"HYDRO","material":"SS 316L","pmccNo":"AAP-PMCC-034","weight":1.9303,"testingStatus":"DONE","reinstatementStatus":"Completed","reinstatementDate":"2026-03-30","supervisor":"Pending By SINOPEC","qcInCharge":"shaboor","qcRFI":"RFI TO BE ISSUE","qcRemark":"NOT YET CHECK","status":""},{"sn":"196","shortNo":2044,"areaDetail":"PR-004C","testPackNo":"A99-HCCDE-P-04-TP-001-001","testType":"VISUAL","material":"CS","pmccNo":"AAP-PMCC-034","weight":0.481,"testingStatus":"BALANCE","reinstatementStatus":"To be release","reinstatementDate":"","supervisor":"W/C NOT RECEIVED","qcInCharge":"","qcRFI":"Equipment not arrive (Chromalox)","qcRemark":"","status":""},{"sn":"197","shortNo":2046,"areaDetail":"TBD","testPackNo":"A99-HCCDE-P-04-TP-003-001","testType":"VISUAL","material":"CS GALV","pmccNo":"AAP-PMCC-034","weight":5.6256,"testingStatus":"BALANCE","reinstatementStatus":"To be release","reinstatementDate":"","supervisor":"W/C NOT RECEIVED","qcInCharge":"","qcRFI":"Equipment not arrive (Chromalox)","qcRemark":"","status":""},{"sn":"198","shortNo":2059,"areaDetail":"STR-125","testPackNo":"A99-HCCDE-P-05-TP-003-001","testType":"VISUAL","material":"CS","pmccNo":"AAP-PMCC-034","weight":0.4695,"testingStatus":"BALANCE","reinstatementStatus":"To be release","reinstatementDate":"","supervisor":"W/C NOT RECEIVED","qcInCharge":"","qcRFI":"Equipment not arrive (Chromalox)","qcRemark":"","status":""},{"sn":"199","shortNo":1688,"areaDetail":"PR-004","testPackNo":"A99-DDCE2-TEG-01-TP-033-001","testType":"VISUAL","material":"CS GALV","pmccNo":"AAP-PMCC-033","weight":2.5514,"testingStatus":"BALANCE","reinstatementStatus":"To be release","reinstatementDate":"","supervisor":"W/C NOT RECEIVED","qcInCharge":"","qcRFI":"Equipment not arrive (Chromalox)","qcRemark":"","status":""}];
+
+
+const edits={};
+let filtered=[...DATA],sortField=null,sortDir=1,balanceOnly=false,selectedIdx=-1;
+
+function init(){
+  renderStats();
+  const sups=[...new Set(DATA.map(r=>r.supervisor).filter(Boolean))].sort();
+  const ss=document.getElementById('filterSupervisor');
+  sups.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;ss.appendChild(o);});
+  const areas=[...new Set(DATA.map(r=>r.areaDetail).filter(d=>d&&d!=='-'))].sort();
+  const as=document.getElementById('filterArea');
+  areas.forEach(a=>{const o=document.createElement('option');o.value=a;o.textContent=a;as.appendChild(o);});
+  applyFilters();
+  renderSummaryCharts();
+}
+
+function renderStats(){
+  const total=DATA.length,done=DATA.filter(r=>r.testingStatus==='DONE').length,bal=DATA.filter(r=>r.testingStatus==='BALANCE').length;
+  const pct=((done/total)*100).toFixed(1);
+  document.getElementById('statsRow').innerHTML=`
+    <div class="stat-card amber"><div class="stat-label">Total Test Packs</div><div class="stat-val amber">${total}</div><div class="stat-sub">GF EAST · WBS-F0102A</div></div>
+    <div class="stat-card green"><div class="stat-label">Testing Done</div><div class="stat-val green">${done}</div><div class="stat-bar"><div class="stat-bar-fill" style="width:${pct}%"></div></div><div class="stat-sub">${pct}% complete</div></div>
+    <div class="stat-card red"><div class="stat-label">Balance</div><div class="stat-val red">${bal}</div><div class="stat-sub">Equipment pending (Chromalox)</div></div>
+    <div class="stat-card blue"><div class="stat-label">HYDRO / VISUAL / SERVICE</div><div class="stat-val" style="font-size:22px">${DATA.filter(r=>r.testType==='HYDRO').length} / ${DATA.filter(r=>r.testType==='VISUAL').length} / ${DATA.filter(r=>r.testType==='SERVICE').length}</div><div class="stat-sub">Test type breakdown</div></div>
+    <div class="stat-card blue"><div class="stat-label">Total Weight</div><div class="stat-val" style="font-size:24px">479 T</div><div class="stat-sub">Done: 470 T</div></div>
+  `;
+}
+
+function showTab(t){
+  ['dashboard','table','manpower'].forEach(id=>{
+    document.getElementById('tab-'+id).style.display=(id===t)?'':'none';
+  });
+  document.querySelectorAll('.main-tab').forEach((btn,i)=>{
+    btn.classList.toggle('active',['dashboard','table','manpower'][i]===t);
+  });
+}
+
+function applyFilters(){
+  const q=document.getElementById('searchInput').value.toLowerCase();
+  const st=document.getElementById('filterStatus').value;
+  const tt=document.getElementById('filterType').value;
+  const sv=document.getElementById('filterSupervisor').value;
+  const ar=document.getElementById('filterArea').value;
+  filtered=DATA.filter(r=>{
+    if(balanceOnly&&r.testingStatus!=='BALANCE')return false;
+    if(st&&r.testingStatus!==st)return false;
+    if(tt&&r.testType!==tt)return false;
+    if(sv&&r.supervisor!==sv)return false;
+    if(ar&&r.areaDetail!==ar)return false;
+    if(q){
+      const hay=[r.testPackNo,r.supervisor,r.areaDetail,r.material,r.qcRFI,r.pmccNo,String(r.shortNo)].join(' ').toLowerCase();
+      if(!hay.includes(q))return false;
+    }
+    return true;
+  });
+  if(sortField)doSort();
+  renderTable();
+  document.getElementById('resultsCount').textContent=`${filtered.length} of ${DATA.length}`;
+}
+
+function findByShortNo(){
+  const val=document.getElementById('shortNoInput').value.trim();
+  if(!val)return;
+  const idx=DATA.findIndex(r=>String(r.shortNo)===val);
+  if(idx===-1){alert('Short No. '+val+' not found.');return;}
+  showTab('table');
+  clearFilters();
+  document.getElementById('shortNoInput').value=val;
+  setTimeout(()=>{
+    const found=filtered.findIndex(r=>String(r.shortNo)===val);
+    if(found>=0)selectRow(found);
+  },100);
+}
+
+function toggleBalance(){
+  balanceOnly=!balanceOnly;
+  document.getElementById('balanceBtn').classList.toggle('active',balanceOnly);
+  applyFilters();
+}
+
+function clearFilters(){
+  document.getElementById('searchInput').value='';
+  document.getElementById('filterStatus').value='';
+  document.getElementById('filterType').value='';
+  document.getElementById('filterSupervisor').value='';
+  document.getElementById('filterArea').value='';
+  balanceOnly=false;
+  document.getElementById('balanceBtn').classList.remove('active');
+  applyFilters();
+}
+
+function sortBy(f){
+  if(sortField===f)sortDir*=-1;else{sortField=f;sortDir=1;}
+  doSort();renderTable();
+}
+function doSort(){
+  filtered.sort((a,b)=>{
+    let va=a[sortField],vb=b[sortField];
+    if(va===''||va===null)va='';if(vb===''||vb===null)vb='';
+    if(!isNaN(va)&&!isNaN(vb)&&va!==''&&vb!=='')return(parseFloat(va)-parseFloat(vb))*sortDir;
+    return String(va).localeCompare(String(vb))*sortDir;
+  });
+}
+
+function overallStatus(r){
+  if(r.testingStatus==='BALANCE') return '<span class="overall-status os-balance"><span class="os-dot"></span>BALANCE — PENDING</span>';
+  const rfiOk=r.qcRFI&&!r.qcRFI.includes('TO BE ISSUE');
+  const reinOk=r.reinstatementStatus&&r.reinstatementStatus.toLowerCase().includes('complet');
+  if(reinOk&&rfiOk) return '<span class="overall-status os-done"><span class="os-dot"></span>COMPLETE</span>';
+  return '<span class="overall-status" style="background:rgba(245,158,11,.12);color:var(--accent);border:1px solid rgba(245,158,11,.3)"><span class="os-dot" style="background:var(--accent)"></span>PARTIAL</span>';
+}
+
+function renderTable(){
+  const tbody=document.getElementById('tableBody');
+  if(!filtered.length){tbody.innerHTML='';document.getElementById('noResults').style.display='block';return;}
+  document.getElementById('noResults').style.display='none';
+  tbody.innerHTML=filtered.map((r,i)=>{
+    const isB=r.testingStatus==='BALANCE';
+    const tb=r.testType==='HYDRO'?'bh':r.testType==='VISUAL'?'bv':'bs';
+    const sb=r.testingStatus==='DONE'?'bd':'bb';
+    const rb=r.reinstatementStatus&&r.reinstatementStatus.toLowerCase().includes('complet')?'bc':'bp';
+    const w=r.weight?parseFloat(r.weight).toFixed(3):'-';
+    return `<tr class="${isB?'balance-row':''}" onclick="selectRow(${i})">
+      <td style="color:var(--muted)">${r.sn}</td>
+      <td style="font-weight:700;color:var(--accent);background:rgba(245,158,11,.04)">${r.shortNo}</td>
+      <td>${r.areaDetail}</td>
+      <td style="font-family:'Barlow Condensed',sans-serif;font-size:11px;max-width:200px">${r.testPackNo}</td>
+      <td><span class="badge ${tb}">${r.testType}</span></td>
+      <td>${r.material}</td>
+      <td style="text-align:right;color:var(--muted)">${w}</td>
+      <td><span class="badge ${sb}">${r.testingStatus}</span></td>
+      <td><span class="badge ${rb}" style="font-size:9px">${r.reinstatementStatus||'-'}</span></td>
+      <td style="color:var(--muted);font-size:11px">${r.reinstatementDate||'-'}</td>
+      <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis">${r.supervisor}</td>
+      <td>${overallStatus(r)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function selectRow(i){
+  selectedIdx=i;
+  document.querySelectorAll('#tableBody tr').forEach((tr,j)=>tr.classList.toggle('selected',j===i));
+  showDetail(filtered[i],i);
+}
+
+function showDetail(r,i){
+  const panel=document.getElementById('detailPanel');
+  panel.classList.remove('hidden');
+  const key=String(r.shortNo);
+  const curRFI=edits[key]?.qcRFI??r.qcRFI;
+  const curRemark=edits[key]?.qcRemark??r.qcRemark;
+  const savedRFI=edits[key]?.savedRFI;
+  const savedRemark=edits[key]?.savedRemark;
+  const w=r.weight?parseFloat(r.weight).toFixed(4)+' TON':'N/A';
+  document.getElementById('detailTitle').textContent='SHORT NO: '+r.shortNo;
+  document.getElementById('detailBody').innerHTML=`
+    <div style="margin-bottom:10px">${overallStatus(r)}</div>
+    <div class="detail-section">Identification</div>
+    <div class="detail-row"><span class="dk">SN</span><span class="dv">${r.sn}</span></div>
+    <div class="detail-row"><span class="dk">Short No.</span><span class="dv" style="font-size:16px;font-weight:900;color:var(--accent)">${r.shortNo}</span></div>
+    <div class="detail-row"><span class="dk">Test Pack No.</span><span class="dv" style="font-family:'Barlow Condensed',sans-serif;font-size:11px">${r.testPackNo}</span></div>
+    <div class="detail-row"><span class="dk">PMCC No.</span><span class="dv">${r.pmccNo}</span></div>
+    <div class="detail-section">Classification</div>
+    <div class="detail-row"><span class="dk">Area Detail</span><span class="dv">${r.areaDetail}</span></div>
+    <div class="detail-row"><span class="dk">Test Type</span><span class="dv">${r.testType}</span></div>
+    <div class="detail-row"><span class="dk">Material</span><span class="dv">${r.material}</span></div>
+    <div class="detail-row"><span class="dk">Weight</span><span class="dv">${w}</span></div>
+    <div class="detail-section">Status</div>
+    <div class="detail-row"><span class="dk">Testing</span><span class="dv" style="color:${r.testingStatus==='BALANCE'?'var(--red)':'var(--green)'}">${r.testingStatus}</span></div>
+    <div class="detail-row"><span class="dk">Reinstatement</span><span class="dv">${r.reinstatementStatus||'-'}</span></div>
+    <div class="detail-row"><span class="dk">Reinst. Date</span><span class="dv">${r.reinstatementDate||'-'}</span></div>
+    <div class="detail-section">Personnel</div>
+    <div class="detail-row"><span class="dk">Supervisor</span><span class="dv">${r.supervisor}</span></div>
+    <div class="detail-row"><span class="dk">QC In Charge</span><span class="dv">${r.qcInCharge||'-'}</span></div>
+    ${r.status?`<div class="alert-box">⚠ ${r.status}</div>`:''}
+    <div class="detail-section">QC RFI Release No. <span style="color:var(--accent2);font-size:10px;font-weight:400;text-transform:none;letter-spacing:0">(editable)</span>${savedRFI?'<span class="saved-tag">SAVED</span>':''}</div>
+    <textarea class="edit-field" id="editRFI" rows="2">${escHtml(curRFI)}</textarea>
+
+```
+<div class="detail-section">QC Remark <span style="color:var(--accent2);font-size:10px;font-weight:400;text-transform:none;letter-spacing:0">(editable)</span>${savedRemark?'<span class="saved-tag">SAVED</span>':''}</div>
+<textarea class="edit-field" id="editRemark" rows="3">${escHtml(curRemark)}</textarea>
+<button class="save-btn" onclick="saveEdits('${key}')">💾 Save Changes</button>
+```
+
+`;
+}
+
+function escHtml(s){return(s||’’).replace(/&/g,’&’).replace(/</g,’<’).replace(/>/g,’>’);}
+
+function saveEdits(key){
+const rfi=document.getElementById(‘editRFI’).value;
+const rem=document.getElementById(‘editRemark’).value;
+if(!edits[key])edits[key]={};
+edits[key].qcRFI=rfi;
+edits[key].qcRemark=rem;
+edits[key].savedRFI=true;
+edits[key].savedRemark=true;
+const rec=DATA.find(r=>String(r.shortNo)===key);
+if(rec){rec.qcRFI=rfi;rec.qcRemark=rem;}
+const rowIdx=filtered.findIndex(r=>String(r.shortNo)===key);
+if(rowIdx>=0)showDetail(filtered[rowIdx],rowIdx);
+renderTable();
+}
+
+function closeDetail(){
+document.getElementById(‘detailPanel’).classList.add(‘hidden’);
+document.querySelectorAll(’#tableBody tr’).forEach(tr=>tr.classList.remove(‘selected’));
+selectedIdx=-1;
+}
+
+function renderSummaryCharts(){
+renderBar(‘chartSupervisor’,countBy(DATA,‘supervisor’),8);
+renderBar(‘chartArea’,countBy(DATA,‘areaDetail’),10);
+renderBar(‘chartType’,countBy(DATA,‘testType’),5);
+renderBar(‘chartMaterial’,countBy(DATA,‘material’),8);
+}
+function countBy(data,field){
+const m={};data.forEach(r=>{const v=r[field]||’-’;m[v]=(m[v]||0)+1;});
+return Object.entries(m).sort((a,b)=>b[1]-a[1]);
+}
+function renderBar(id,entries,max){
+const el=document.getElementById(id);
+if(!el)return;
+const mv=entries[0]?entries[0][1]:1;
+el.innerHTML=entries.slice(0,max).map(([l,v])=>` <div class="mini-bar-row"> <div class="mbl" title="${l}">${l}</div> <div class="mbt"><div class="mbf" style="width:${(v/mv)*100}%"></div></div> <div class="mbv">${v}</div> </div>`).join(’’);
+}
+
+init();
+
+</script>
+</body>
+</html>
